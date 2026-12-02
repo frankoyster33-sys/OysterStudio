@@ -1,0 +1,22 @@
+[package]
+name = "oysterstudio"
+version = "0.3.0"
+description = "OysterStudio — Multi-CLI Agent Workbench for Antigravity & Codex"
+authors = ["OysterStudio"]
+edition = "2021"
+
+[lib]
+name = "oysterstudio_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["process", "io-util", "sync", "time", "rt-multi-thread", "macros"] }
+
+uuid = { version = "1", features = ["v4"] }
+libc = "0.2"

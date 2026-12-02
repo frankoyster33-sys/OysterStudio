@@ -1,0 +1,12 @@
+{
+  "name": "oysterstudio",
+  "version": "0.1.6",
+  "private": true,
+  "scripts": {
+    "tauri": "tauri",
+    "build:app": "tauri build --bundles app"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.5.0"
+  }
+}

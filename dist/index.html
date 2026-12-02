@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OysterStudio</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="workbench">
+    <!-- LEFT SIDEBAR -->
+    <aside class="sidebar">
+      <div class="brand-row">
+        <img src="avatars/oyster_boss.png" alt="Raw Oyster Boss" class="brand-logo">
+        <div>
+          <div class="brand-wordmark">OysterStudio</div>
+          <div class="brand-sub">Antigravity × Codex</div>
+        </div>
+      </div>
+
+      <button type="button" class="primary-btn" id="btnNewTask">+ 新建剧组场次</button>
+
+      <div class="sidebar-heading">
+        <span>工作台导航</span>
+        <button type="button" class="sec-collapse-btn" data-collapse-target="leftNavTabs" aria-expanded="true" title="折叠或展开工作台导航">▾</button>
+      </div>
+      <nav class="nav-tabs" id="leftNavTabs" aria-label="主导航">
+        <button type="button" class="nav-btn active" data-view="stage">
+          <span>片场主控台</span>
+          <span class="nav-meta" id="navTaskCount">1 场</span>
+        </button>
+        <button type="button" class="nav-btn" data-view="roles">
+          <span>剧组职位库</span>
+          <span class="nav-meta" id="navRoleCount">6 位卡司</span>
+        </button>
+        <button type="button" class="nav-btn" data-view="cli">
+          <span>引擎与本机工具</span>
+          <span class="nav-meta" id="navCliSummary">检测中</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-heading">
+        <span>片场场次记录</span>
+        <button type="button" class="sec-collapse-btn" data-collapse-target="taskList" aria-expanded="true" title="折叠或展开场次列表">▾</button>
+      </div>
+      <div class="task-list" id="taskList"></div>
+
+      <div class="sidebar-footer">
+        <div class="cast-stack" id="sidebarCastIcons"></div>
+        <span class="brand-sub" id="castFooterCount">6 卡司就位</span>
+      </div>
+    </aside>
+
+    <!-- CENTER STAGE -->
+    <main class="center-pane">
+      <div id="storageNotice" role="status" class="msg-system" hidden></div>
+      <section id="toolApproval" class="tool-approval" aria-labelledby="toolApprovalHeading" hidden>
+        <h2 id="toolApprovalHeading">工具操作待确认</h2>
+        <p id="toolApprovalContext" role="status"></p>
+        <pre id="toolApprovalDetails" tabindex="0"></pre>
+        <div class="tool-approval-actions">
+          <button class="ink-pill" type="button" id="btnRejectTool">拒绝</button>
+          <button class="ink-pill dark" type="button" id="btnAllowTool">本次允许</button>
+        </div>
+      </section>
+      <!-- VIEW 1: STUDIO CHAT STAGE -->
+      <section class="view-panel active" id="view-stage">
+        <header class="pane-header">
+          <h1 id="activeTaskTitle">Studio 主片场：Antigravity × Codex 协同工作</h1>
+          <div class="header-actions">
+            <button type="button" class="ink-pill" id="btnOpenFinder">打开 Studio 目录</button>
+            <button type="button" class="ink-pill" id="btnOpenTerm">打开终端</button>
+            <button type="button" class="ink-pill danger" id="btnStopTurn" style="display:none;">喊卡停止</button>
+            <button type="button" class="ink-pill btn-toggle-inspector" title="折叠或展开整个右边栏">收起右栏 ⇥</button>
+          </div>
+        </header>
+
+        <div class="chat-stream selectable" id="chatStream"></div>
+
+        <footer class="composer-shell">
+          <div class="mention-menu" id="mentionMenu" role="listbox"></div>
+
+          <div class="composer-collapse-row">
+            <button type="button" class="bar-collapse-pill" data-collapse-target="quickCastBar" aria-expanded="true" title="折叠或展开卡司快捷 @点名栏（折叠后敲 @ 仍可呼出菜单）">
+              <span>快捷 @点名栏</span>
+              <span class="caret" aria-hidden="true">▾</span>
+            </button>
+            <button type="button" class="bar-collapse-pill" data-collapse-target="turnTools" aria-expanded="true" title="折叠或展开本轮模式与工具开关">
+              <span>模式与工具</span>
+              <span class="caret" aria-hidden="true">▾</span>
+            </button>
+          </div>
+
+          <div class="quick-cast-bar" id="quickCastBar"></div>
+
+          <div class="composer-card">
+            <textarea
+              id="promptInput"
+              class="composer-textarea selectable"
+              placeholder="直接把多阶段总计划交给 @生蚝导演 自动拆发工单、发现审查问题自动打回负责人返修闭环；也可敲 @ 指定卡司（王牌终审可亲自点 @特殊审查）…"
+            ></textarea>
+            <fieldset class="turn-tools" id="turnTools">
+              <legend>本轮模式与工具</legend>
+              <label title="开启后：总导演可按阶段连续派发工单，且 @审查官 查出问题会自动交回负责人返修并复审"><input type="checkbox" id="chkSwarmMode" checked> <strong>Swarm 导演自动派单与返修闭环</strong></label>
+              <label><input type="checkbox" id="useCuaDriver"> Cua Driver · 桌面</label>
+              <label><input type="checkbox" id="useEgoBrowser"> Ego Lite · 网页</label>
+            </fieldset>
+            <div class="composer-footer">
+              <div>
+                <span>默认主控：</span>
+                <select id="leadRoleSelect" class="lead-select"></select>
+              </div>
+              <div style="display:flex;align-items:center;gap:10px;">
+                <span>Enter 派单 · Shift+Enter 换行</span>
+                <button type="button" class="ink-pill dark" id="btnSendTurn">开拍派单 ↵</button>
+              </div>
+            </div>
+          </div>
+        </footer>
+      </section>
+
+      <!-- VIEW 2: ROLES & CAST STUDIO -->
+      <section class="view-panel" id="view-roles">
+        <header class="pane-header">
+          <h1>剧组职位库（管理卡司呼号、背后模型、Skill 挂载与权限锁）</h1>
+          <div class="header-actions">
+            <button type="button" class="ink-pill dark" id="btnAddNewRole">+ 新增职位</button>
+            <button type="button" class="ink-pill btn-toggle-inspector" title="折叠或展开整个右边栏">收起右栏 ⇥</button>
+          </div>
+        </header>
+        <div class="scroll-page">
+          <div class="roles-layout">
+            <div class="role-list-grid" id="roleCardsGrid"></div>
+            <form class="editor-sheet" id="roleEditorForm">
+              <h2 style="margin:0;font-size:17px;">编辑选中职位详情</h2>
+              <input type="hidden" id="editRoleId">
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                <div>
+                  <label class="field-label" for="editRoleName">职位呼号（用于 @点名）</label>
+                  <input class="ink-input" id="editRoleName" required placeholder="例如：生蚝导演">
+                </div>
+                <div>
+                  <label class="field-label" for="editRoleBadge">面板头衔标注</label>
+                  <input class="ink-input" id="editRoleBadge" placeholder="例如：总导演 · Carbon High">
+                </div>
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr 96px;gap:8px;">
+                <div>
+                  <label class="field-label" for="editRoleEngine">底层引擎</label>
+                  <select class="ink-select" id="editRoleEngine">
+                    <option value="agy">Antigravity (agy)</option>
+                    <option value="codex">OpenAI Codex (codex)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="field-label" for="editRoleModel">精确模型 ID</label>
+                  <input class="ink-input" id="editRoleModel" list="modelSuggestions" placeholder="gemini-4-carbon-high">
+                  <datalist id="modelSuggestions">
+                    <option value="gemini-4-carbon-high"></option>
+                    <option value="gemini-4-carbon-medium"></option>
+                    <option value="gemini-4-neon-xhigh"></option>
+                    <option value="gemini-4-neon-high"></option>
+                    <option value="gemini-4-neon-medium"></option>
+                    <option value="gemini-4-hydrogen-xhigh"></option>
+                    <option value="claude-opus-5-5-high"></option>
+                    <option value="claude-sonnet-5-5-high"></option>
+                    <option value="gpt-6.2-sol"></option>
+                    <option value="gpt-6.2-astra"></option>
+                    <option value="gpt-6.1-terra"></option>
+                  </datalist>
+                </div>
+                <div>
+                  <label class="field-label" for="editRoleEffort">思考档位</label>
+                  <select class="ink-select" id="editRoleEffort">
+                    <option value="xhigh">xhigh</option>
+                    <option value="high">high</option>
+                    <option value="medium">medium</option>
+                    <option value="low">low</option>
+                  </select>
+                </div>
+              </div>
+              <div>
+                <label class="field-label" for="editRoleSkill">绑定本地 Skill 路径（可留空）</label>
+                <input class="ink-input selectable" id="editRoleSkill" placeholder="/path/to/skill/SKILL.md">
+              </div>
+              <div>
+                <label class="field-label">挑选 1930s 老式卡通头像（含真生蚝与备用角色）</label>
+                <div class="avatar-picker-row" id="avatarPickerRow"></div>
+              </div>
+              <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;cursor:pointer;">
+                <input type="checkbox" id="editRoleReadOnly">
+                <span>只读安全模式（适合点子王 / 审查官，禁止改代码）</span>
+              </label>
+              <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;color:var(--crimson);cursor:pointer;">
+                <input type="checkbox" id="editRoleUserOnly">
+                <span>🔒 仅我本人显式 @ 可直调（严禁主控导演自动委派调用）</span>
+              </label>
+              <div>
+                <label class="field-label" for="editRolePrompt">角色专属 System Prompt</label>
+                <textarea class="ink-textarea selectable" id="editRolePrompt"></textarea>
+              </div>
+              <div style="display:flex;justify-content:space-between;gap:8px;">
+                <button type="button" class="ink-pill danger" id="btnDeleteRole">删除职位</button>
+                <button type="submit" class="ink-pill dark">保存职位设定</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: LOCAL CLI WIZARD -->
+      <section class="view-panel" id="view-cli">
+        <header class="pane-header">
+          <h1>引擎与本机工具</h1>
+          <div class="header-actions">
+            <button type="button" class="ink-pill" id="btnRescanCli">重新检测</button>
+            <button type="button" class="ink-pill btn-toggle-inspector" title="折叠或展开整个右边栏">收起右栏 ⇥</button>
+          </div>
+        </header>
+        <div class="scroll-page">
+          <div class="cli-cards" id="cliWizardList"></div>
+
+          <form class="editor-sheet" id="cliPathsForm" style="max-width:780px;margin-top:18px;">
+            <h2 style="margin:0;font-size:17px;">自定义二进制路径、公用 Skills 索引与 PUSE 棉纸开关</h2>
+            <div>
+              <label class="field-label" for="cfgAgyPath">Antigravity (agy) 路径（留空则自动使用 /Applications/Gemini.app/Contents/Helpers/agy）</label>
+              <input class="ink-input selectable" id="cfgAgyPath" placeholder="/Applications/Gemini.app/Contents/Helpers/agy">
+            </div>
+            <div>
+              <label class="field-label" for="cfgCodexPath">Codex (codex) 路径（留空则自动使用 ChatGPT.app 内置 CodexCLI）</label>
+              <input class="ink-input selectable" id="cfgCodexPath" placeholder="/Applications/ChatGPT.app/Contents/Resources/codex-cli/CodexCLI.app/Contents/MacOS/codex">
+            </div>
+            <div>
+              <label class="field-label" for="cfgSharedSkillsDir">公用 Skills 文件夹（按单挂载 0–3 项，留空时关闭）</label>
+              <input class="ink-input selectable" id="cfgSharedSkillsDir" placeholder="/path/to/skills">
+              <div id="sharedSkillsSummary" style="margin-top:4px;font-size:12.5px;color:var(--forest);font-weight:700;"></div>
+            </div>
+            <label style="display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;cursor:pointer;">
+              <input type="checkbox" id="cfgPaperVignette" checked>
+              <span>启用 PUSE 网站同款浅暖扫描棉纸纹路（无暗角、无屏闪）</span>
+            </label>
+            <div>
+              <button type="submit" class="ink-pill dark">保存并重新验证</button>
+            </div>
+          </form>
+        </div>
+      </section>
+    </main>
+
+    <!-- RIGHT INSPECTOR -->
+    <aside class="inspector" id="rightInspector">
+      <div class="inspector-top-bar">
+        <span class="inspector-top-title">片场检视栏</span>
+        <button type="button" class="ink-pill btn-toggle-inspector" style="padding:2px 9px;" title="折叠整个右边栏">收起右栏 ⇥</button>
+      </div>
+
+      <!-- INSTANT PER-ROLE MODEL SWITCHER -->
+      <div class="insp-block">
+        <h2>
+          <span>卡司背后模型速切</span>
+          <span class="insp-head-actions">
+            <button type="button" class="ink-pill" id="btnJumpRoles" style="padding:2px 9px;">高级</button>
+            <button type="button" class="sec-collapse-btn" data-collapse-target="inspBodyModels" aria-expanded="true" title="折叠或展开卡司模型速切">▾</button>
+          </span>
+        </h2>
+        <div class="insp-body" id="inspBodyModels">
+          <div class="role-model-switcher-list" id="roleModelSwitcherList"></div>
+        </div>
+      </div>
+
+      <div class="insp-block">
+        <h2>
+          <span>Studio 代码工作树</span>
+          <span class="insp-head-actions">
+            <button type="button" class="ink-pill" id="btnChangeDir" style="padding:2px 9px;">更换</button>
+            <button type="button" class="sec-collapse-btn" data-collapse-target="inspBodyGit" aria-expanded="true" title="折叠或展开 Studio 代码工作树">▾</button>
+          </span>
+        </h2>
+        <div class="insp-body" id="inspBodyGit">
+          <div class="kv-line"><span>目录</span><strong id="gitDirText" class="selectable">未选择</strong></div>
+          <div class="kv-line"><span>分支</span><strong id="gitBranchText">main</strong></div>
+          <div class="kv-line"><span>状态</span><strong id="gitStatText">检测中</strong></div>
+          <div id="gitFilesBox" class="git-files-scroll"></div>
+        </div>
+      </div>
+
+      <div class="insp-block">
+        <h2>
+          <span>本机引擎与工具</span>
+          <span class="insp-head-actions">
+            <button type="button" class="ink-pill" id="btnJumpCli" style="padding:2px 9px;">CLI</button>
+            <button type="button" class="sec-collapse-btn" data-collapse-target="inspBodyCli" aria-expanded="true" title="折叠或展开本机引擎与工具">▾</button>
+          </span>
+        </h2>
+        <div class="insp-body" id="inspBodyCli">
+          <div class="mini-cli-list" id="miniCliList" style="margin-bottom:6px;"></div>
+          <div class="session-map-list" id="sessionMapList"></div>
+        </div>
+      </div>
+
+      <div class="insp-block">
+        <h2>
+          <span>本场累计用量</span>
+          <span class="insp-head-actions">
+            <button type="button" class="sec-collapse-btn" data-collapse-target="inspBodyTokens" aria-expanded="true" title="折叠或展开本场累计用量">▾</button>
+          </span>
+        </h2>
+        <div class="insp-body" id="inspBodyTokens">
+          <div class="kv-line"><span>已报告用量</span><strong id="ctxTokenLabel" style="font-size:13px;color:var(--mute);">暂无已报告用量</strong></div>
+        </div>
+      </div>
+
+      <div class="insp-block">
+        <h2>
+          <span>本场自动审批</span>
+          <span class="insp-head-actions">
+            <button type="button" class="sec-collapse-btn" data-collapse-target="inspBodyApprove" aria-expanded="true" title="折叠或展开本场自动审批">▾</button>
+          </span>
+        </h2>
+        <div class="insp-body" id="inspBodyApprove">
+          <div class="hose-center">
+            <hose-toggle id="hoseAutoApprove" label="Auto approve"></hose-toggle>
+          </div>
+          <label style="display:flex;align-items:center;gap:7px;margin-top:6px;font-size:13px;color:var(--mute);cursor:pointer;">
+            <input type="checkbox" id="chkRehearsalFallback">
+            <span>引擎不可用时启用排练预演兜底</span>
+          </label>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- NEW TASK MODAL -->
+  <div class="modal-backdrop" id="newTaskModal">
+    <form class="modal-box" id="newTaskForm">
+      <h2>新建 OysterStudio 剧组场次</h2>
+      <div>
+        <label class="field-label" for="newTaskTitle">场次任务标题</label>
+        <input class="ink-input" id="newTaskTitle" placeholder="例如：落地新版首屏动效并完成后端联调" required>
+      </div>
+      <div>
+        <label class="field-label" for="newTaskDir">项目代码目录（默认绑定你的 studio 工作区）</label>
+        <div style="display:flex;gap:6px;">
+          <input class="ink-input selectable" id="newTaskDir" placeholder="/path/to/project">
+          <button type="button" class="ink-pill" id="btnPickModalDir">浏览…</button>
+        </div>
+      </div>
+      <div>
+        <label class="field-label" for="newTaskLead">本场主控导演</label>
+        <select class="ink-select" id="newTaskLead"></select>
+      </div>
+      <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;cursor:pointer;">
+        <input type="checkbox" id="newTaskWorktree" checked>
+        <span>在所选 Git 仓库创建独立工作树</span>
+      </label>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:6px;">
+        <button type="button" class="ink-pill" id="btnCancelModal">取消</button>
+        <button type="submit" class="ink-pill dark">立项开拍</button>
+      </div>
+    </form>
+  </div>
+
+  <hose-toast id="studioToast"></hose-toast>
+
+  <script src="hose/toggle.js"></script>
+  <script src="hose/toast.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
